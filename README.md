@@ -1,3 +1,53 @@
+# Ultimate Doom Builder for Frankie Jones 3D
+
+A fork of [Ultimate Doom Builder](https://github.com/UltimateDoomBuilder/UltimateDoomBuilder)
+that edits the levels of [Frankie Jones 3D](https://github.com/axelei/fjones).
+The changes are on the `fjones` branch.
+
+## Why this fork exists
+
+Frankie Jones 3D is a game with a Doom-style renderer. Its levels are JSON files
+(`data/maps/*.json`) that list each room as a polygon, and stock Ultimate Doom
+Builder cannot read them: it edits WAD files. This fork opens those JSON files,
+edits them visually in 2D and 3D, and saves JSON again. There is no WAD, no
+export step and no compiler: the game's own tools keep reading the same files.
+
+## What it supports
+
+- **Opening and saving** the game's JSON levels. A level saved without edits is
+  identical, byte for byte, to the file that was opened (checked on levels 1 to 32).
+  Fields the editor has no control for are kept.
+- **New levels**, made from nothing.
+- **Geometry:** free-form sectors with holes, floor and ceiling heights and
+  textures, light, tags, wall textures and offsets, unpegged walls.
+- **Free lines** inside a room (the level's `lines`), such as grates.
+- **Things:** placing and editing the game's monsters, items and decorations,
+  shown with their sprites. A type the configuration does not know is kept.
+- **Switches, buttons, decals, walk and teleport triggers**, line flags and
+  scrolling walls, as custom fields of the wall.
+- **Sector types, doors, lifts and sector effects**, as custom fields of the sector.
+- **Level name, sky and default textures**, under
+  File > Frankie Jones level properties.
+- **The game's textures, floors and sprites**, read from the `data` folder next
+  to the level.
+
+## What it does not support
+
+- **Test map:** you cannot launch the game from the editor.
+- **Dragging decals or switches on a wall:** you edit their position as a number.
+  Decals are JSON text, as in the level file.
+- **Updates:** the update check is off, since an official build cannot open these
+  levels.
+- **Other systems:** only Windows has been tried. Editing Doom WAD maps with this
+  build has not been tested; use official Ultimate Doom Builder for those.
+
+How to build, use and check it: [Tools/fjones/README.md](Tools/fjones/README.md).
+
+The rest of this file is the original Ultimate Doom Builder documentation. Like
+Ultimate Doom Builder, this fork is distributed under the GPL-3.0 license.
+
+---
+
 # Ultimate Doom Builder
 
 ## System requirements
