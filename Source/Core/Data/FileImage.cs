@@ -108,6 +108,22 @@ namespace CodeImp.DoomBuilder.Data
         {
             name = name.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
+			// A Frankie Jones level names a picture by its file name alone, however long.
+			if(General.Map != null && General.Map.Config != null && General.Map.Config.FormatInterface == IO.FjonesMapSetIO.FORMAT_NAME)
+			{
+				this.name = Path.GetFileNameWithoutExtension(name);
+				this.virtualname = this.name;
+				this.displayname = this.name;
+				this.shortname = this.name.ToUpperInvariant();
+				if(this.shortname.Length > DataManager.CLASIC_IMAGE_NAME_LENGTH)
+					this.shortname = this.shortname.Substring(0, DataManager.CLASIC_IMAGE_NAME_LENGTH);
+				hasLongName = false; // nothing shorter to add to the lists
+				this.longname = Lump.MakeLongName(this.name, true);
+				this.filepathname = filepathname;
+				ComputeNamesWidth();
+				return;
+			}
+
             if (forcelongtexturename < 0 || (forcelongtexturename == 0 && (!uselongtexturenames || string.IsNullOrEmpty(Path.GetDirectoryName(name)))))
             {
                 this.name = Path.GetFileNameWithoutExtension(name.ToUpperInvariant());

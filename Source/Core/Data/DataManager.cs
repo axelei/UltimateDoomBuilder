@@ -860,7 +860,8 @@ namespace CodeImp.DoomBuilder.Data
 			// Make empty palette when still no palette found
 			if(palette == null)
 			{
-				General.ErrorLogger.Add(ErrorType.Warning, "None of the loaded resources define a color palette. Did you forget to configure an IWAD for this game configuration?");
+				if(!IO.FjonesSupport.IsActive)
+					General.ErrorLogger.Add(ErrorType.Warning, "None of the loaded resources define a color palette. Did you forget to configure an IWAD for this game configuration?");
 				palette = new Playpal();
 			}
 		}
@@ -878,7 +879,8 @@ namespace CodeImp.DoomBuilder.Data
 	        // Make empty palette when still no palette found
 	        if(mainColormap == null)
 	        {
-		        General.ErrorLogger.Add(ErrorType.Warning, "None of the loaded resources define a colormap. Did you forget to configure an IWAD for this game configuration?");
+		        if(!IO.FjonesSupport.IsActive)
+		        	General.ErrorLogger.Add(ErrorType.Warning, "None of the loaded resources define a colormap. Did you forget to configure an IWAD for this game configuration?");
 		        mainColormap = new ColorMap();
 	        }
         }
@@ -3432,7 +3434,8 @@ namespace CodeImp.DoomBuilder.Data
 			if(skybox == null)
 			{
 				// Whine and moan
-				if(string.IsNullOrEmpty(skytex))
+				if(IO.FjonesSupport.IsActive) { }
+				else if(string.IsNullOrEmpty(skytex))
 					General.ErrorLogger.Add(ErrorType.Warning, "Skybox creation failed: Sky1 property is missing from the MAPINFO map definition");
 				else
 					General.ErrorLogger.Add(ErrorType.Warning, "Skybox creation failed: unable to load texture \"" + skytex + "\"");

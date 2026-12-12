@@ -209,6 +209,7 @@ namespace CodeImp.DoomBuilder.Windows
 			
 			// Setup controls
 			InitializeComponent();
+			AddFjonesMenu();
 
 			//mxd. Resize status labels
 			if(DPIScaler.Width != 1.0f)
@@ -535,8 +536,22 @@ namespace CodeImp.DoomBuilder.Windows
 
 		// Auto map loading that must be done when the window is first shown after loading
 		// but also before the window is shown when the -delaywindow parameter is given
+		private void AddFjonesMenu()
+		{
+			ToolStripMenuItem item = new ToolStripMenuItem("Frankie Jones level properties...");
+			item.Click += delegate { IO.FjonesPropertiesForm.Edit(this); };
+			menufile.DropDownItems.Insert(menufile.DropDownItems.IndexOf(seperatorfilesave), item);
+			menufile.DropDownOpening += delegate { item.Enabled = IO.FjonesSupport.IsActive; };
+		}
+
 		internal void PerformAutoMapLoading()
 		{
+			if(IO.FjonesSupport.RunBatch())
+			{
+				BeginInvoke(new MethodInvoker(Close));
+				return;
+			}
+
 			// Check if the command line arguments tell us to load something
 			if(General.AutoLoadFile != null)
 			{
@@ -739,7 +754,7 @@ namespace CodeImp.DoomBuilder.Windows
 				}
 
 				string ext = Path.GetExtension(filepaths[0]);
-				if(string.IsNullOrEmpty(ext) || ext.ToLower() != ".wad") 
+				if(string.IsNullOrEmpty(ext) || (ext.ToLower() != ".wad" && ext.ToLower() != ".json")) 
 				{
 					General.Interface.DisplayStatus(StatusType.Warning, "Cannot open \"" + filepaths[0] + "\": only WAD files can be loaded this way!");
 					return;
@@ -3415,7 +3430,7 @@ namespace CodeImp.DoomBuilder.Windows
 		//mxd. Check updates clicked
 		private void itemhelpcheckupdates_Click(object sender, EventArgs e)
 		{
-            UpdateChecker.PerformCheck(true);
+            MessageBox.Show(this, "This build edits Frankie Jones 3D levels and does not update itself.", "Updates");
 		}
 
 		//mxd. Github issues clicked

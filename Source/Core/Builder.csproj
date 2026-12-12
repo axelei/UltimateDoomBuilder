@@ -626,6 +626,12 @@
     <Compile Include="General\Launcher.cs" />
     <Compile Include="IO\Lump.cs" />
     <Compile Include="IO\MapSetIO.cs" />
+    <Compile Include="IO\Fjones\FjJson.cs" />
+    <Compile Include="IO\Fjones\FjonesMapSetIO.cs" />
+    <Compile Include="IO\Fjones\FjonesSupport.cs" />
+    <Compile Include="IO\Fjones\FjonesPropertiesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="IO\UniversalMapSetIO.cs" />
     <Compile Include="IO\WAD.cs" />
     <Compile Include="Windows\MainForm.cs">

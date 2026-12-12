@@ -324,7 +324,8 @@ namespace CodeImp.DoomBuilder
 			// Load data manager
 			General.WriteLogLine("Loading data resources...");
 			data = new DataManager();
-			data.Load(configinfo.Resources, options.Resources);
+			data.Load(configinfo.Resources, config.FormatInterface == FjonesMapSetIO.FORMAT_NAME
+				? FjonesSupport.Resources(options.Resources, filepathname) : options.Resources);
 
 			// Update structures
 			options.ApplyGridSettings();
@@ -407,6 +408,25 @@ namespace CodeImp.DoomBuilder
 			}
 #endif
 
+			bool isfjones = FjonesSupport.IsLevelFile(filepathname);
+			if (isfjones)
+			{
+				try
+				{
+					tempwadreader.WadFile.Insert(TEMP_MAP_HEADER, 0, 0);
+					byte[] level = File.ReadAllBytes(filepathname);
+					Lump lump = tempwadreader.WadFile.Insert(FjonesMapSetIO.LUMP_NAME, 1, level.Length);
+					lump.Stream.Seek(0, SeekOrigin.Begin);
+					lump.Stream.Write(level, 0, level.Length);
+				}
+				catch (Exception e)
+				{
+					General.ShowErrorMessage("Error while opening the level:\n" + e.GetType().Name + ": " + e.Message, MessageBoxButtons.OK);
+					return false;
+				}
+			}
+			else
+			{
 			// Now open the map file
 			General.WriteLogLine("Opening source file: " + filepathname);
 #if DEBUG
@@ -434,6 +454,7 @@ namespace CodeImp.DoomBuilder
 
 			// Close the map file
 			mapwad.Dispose();
+			}
 
 			//mxd. Create MapSet
 			bool maprestored;
@@ -442,8 +463,10 @@ namespace CodeImp.DoomBuilder
 			// Load data manager
 			General.WriteLogLine("Loading data resources...");
 			data = new DataManager();
-			DataLocation maplocation = new DataLocation(DataLocation.RESOURCE_WAD, filepathname, options.StrictPatches, false, false, null);
-			data.Load(configinfo.Resources, options.Resources, maplocation);
+			if (isfjones)
+				data.Load(configinfo.Resources, FjonesSupport.Resources(options.Resources, filepathname));
+			else
+				data.Load(configinfo.Resources, options.Resources, new DataLocation(DataLocation.RESOURCE_WAD, filepathname, options.StrictPatches, false, false, null));
 
 			// Remove unused sectors
 			map.RemoveUnusedSectors(true);
@@ -810,6 +833,25 @@ namespace CodeImp.DoomBuilder
 
 			General.WriteLogLine("Saving map to file: " + newfilepathname);
 
+			FjonesMapSetIO fjones = io as FjonesMapSetIO;
+			if (fjones != null)
+			{
+				// The game builds its levels itself: there is nothing to test from here.
+				if (purpose == SavePurpose.Testing || purpose == SavePurpose.IntoFile) return false;
+				if (purpose == SavePurpose.Autosave) newfilepathname = FjonesSupport.AutosavePath(newfilepathname);
+				if (!FjonesSupport.Save(fjones, map, newfilepathname)) return false;
+				if (purpose != SavePurpose.Autosave)
+				{
+					filepathname = newfilepathname;
+					filetitle = Path.GetFileName(newfilepathname);
+					General.AutoSaver.InitializeTimer();
+					changed = false;
+					scriptschanged = false;
+					General.MainWindow.UpdateMapChangedStatus();
+				}
+				return true;
+			}
+
 			//mxd. Official IWAD check...
 			if(fileexists)
 			{
@@ -1170,6 +1212,7 @@ namespace CodeImp.DoomBuilder
 		//mxd. Saves .dbs file
 		internal bool SaveSettingsFile(string newfilepathname)
 		{
+			if (io is FjonesMapSetIO) return true;
 			try 
 			{
 				string settingsfile = newfilepathname.Substring(0, newfilepathname.Length - 4) + ".dbs";
@@ -2455,12 +2498,15 @@ namespace CodeImp.DoomBuilder
 			data = new DataManager();
 			if(!string.IsNullOrEmpty(filepathname)) 
 			{
-				DataLocation maplocation = new DataLocation(DataLocation.RESOURCE_WAD, filepathname, options.StrictPatches, false, false, null);
-				data.Load(configinfo.Resources, options.Resources, maplocation);
+				if (io is FjonesMapSetIO)
+					data.Load(configinfo.Resources, FjonesSupport.Resources(options.Resources, filepathname));
+				else
+					data.Load(configinfo.Resources, options.Resources, new DataLocation(DataLocation.RESOURCE_WAD, filepathname, options.StrictPatches, false, false, null));
 			}
 			else 
 			{
-				data.Load(configinfo.Resources, options.Resources);
+				data.Load(configinfo.Resources, config.FormatInterface == FjonesMapSetIO.FORMAT_NAME
+				? FjonesSupport.Resources(options.Resources, filepathname) : options.Resources);
 			}
 
 			// Apply new settings to map elements

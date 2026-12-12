@@ -819,7 +819,7 @@ namespace CodeImp.DoomBuilder
 
 				//mxd. Check for updates?
 #if !NO_UPDATER
-				if(General.Settings.CheckForUpdates) UpdateChecker.PerformCheck(false);
+				// No update check in this fork: an upstream build would replace it.
 #endif
 
 				// Prepare autosaving
@@ -1190,6 +1190,17 @@ namespace CodeImp.DoomBuilder
 			}
 		}
 
+		// A new map without the dialog, for FjonesSupport's batch check.
+		internal static bool NewMapWithOptions(MapOptions options)
+		{
+			if(map != null) map.Dispose();
+			errorlogger.Clear();
+			map = new MapManager();
+			if(!map.InitializeNewMap(options)) return false;
+			settings.FindDefaultDrawSettings();
+			return true;
+		}
+
 		// This closes the current map
 		[BeginAction("closemap")]
 		internal static void ActionCloseMap() { CloseMap(); }
@@ -1255,12 +1266,7 @@ namespace CodeImp.DoomBuilder
 			OpenFileDialog openfile = new OpenFileDialog();
 			openfile.Title = "Open Map";
 
-#if NO_WIN32
-			// No easy way to have case-insesitivity for non-Windows platforms
-			openfile.Filter = "Doom WAD Files (*.wad)|*.wad;*.Wad;*.wAd;*.WAd;*.waD;*.WaD;*.wAD;*.WAD";
-#else
-			openfile.Filter = "Doom WAD Files (*.wad)|*.wad";
-#endif			
+			openfile.Filter = "Maps (*.wad; Frankie Jones *.json)|*.wad;*.json|All files|*.*";
 
 			if (!string.IsNullOrEmpty(settings.LastUsedMapFolder) && Directory.Exists(settings.LastUsedMapFolder)) //mxd
 			{
@@ -1287,7 +1293,8 @@ namespace CodeImp.DoomBuilder
 		[BeginAction("openmapincurrentwad")]
 		internal static void OpenMapInCurrentWad() 
 		{
-			if(map == null || string.IsNullOrEmpty(map.FilePathName) || !File.Exists(map.FilePathName))
+			if(map == null || string.IsNullOrEmpty(map.FilePathName) || !File.Exists(map.FilePathName)
+				|| FjonesSupport.IsLevelFile(map.FilePathName))
 			{
 				Interface.DisplayStatus(StatusType.Warning, "Unable to open map from current WAD!");
 				return;
@@ -1371,6 +1378,13 @@ namespace CodeImp.DoomBuilder
 			// Ask the user to save changes (if any)
 			if(AskSaveMap())
 			{
+				// A level file has one configuration and one map: nothing to ask.
+				if(FjonesSupport.IsLevelFile(filename))
+				{
+					OpenMapFileWithOptions(filename, FjonesSupport.NewOptions());
+					return;
+				}
+
 				// Open map options dialog
 				OpenMapOptionsForm openmapwindow = (options != null ? new OpenMapOptionsForm(filename, options) : new OpenMapOptionsForm(filename));
 
@@ -1556,6 +1570,7 @@ namespace CodeImp.DoomBuilder
 			savefile.Filter = "Doom WAD Files (*.wad)|*.wad";
 #endif
 			savefile.Title = "Save Map As";
+			if(map.FormatInterface is FjonesMapSetIO) savefile.Filter = "Frankie Jones level (*.json)|*.json";
 			savefile.AddExtension = true;
 			savefile.CheckPathExists = true;
 			savefile.OverwritePrompt = true;
